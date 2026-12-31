@@ -8,7 +8,7 @@ from urllib.parse import unquote, quote
 import xml.etree.ElementTree as ET
 
 PORT = 8000
-DIRECTORY = "/app/gpx"
+DIRECTORY = os.environ.get("OUTPUT_DIR", "/app/gpx")
 WEB_DIRECTORY = "/gpx"
 
 class MyHttpRequestHandler(http.server.SimpleHTTPRequestHandler):
