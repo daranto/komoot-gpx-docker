@@ -22,14 +22,18 @@ Vielen Dank an https://github.com/timschneeb/KomootGPX für die Komoot-Python-Li
 
 2.  **Konfiguration:**
 
-    *   E-Mail und Passwort in der docker-compose Datei hinterlegen
+    *   Kopiere die Vorlage `.env.example` nach `.env` und hinterlege dort E-Mail und Passwort:
+
+        ```bash
+        cp .env.example .env
+        ```
 
         ```
-        - KOMOOT_EMAIL="<EMAIL EINTRAGEN>"  # Umgebungsvariable für E-Mail
-        - KOMOOT_PASSWORD="<PASSWORT EINTRAGEN>" # Umgebungsvariable für Passwort
+        KOMOOT_EMAIL=deine@email.example
+        KOMOOT_PASSWORD=dein_passwort
         ```
 
-        **Achtung:** Das Speichern von Passwörtern in der `docker-compose.yml`-Datei ist für lokale Tests in Ordnung, aber für Produktionsumgebungen solltest du sicherere Methoden wie Docker Secrets verwenden.
+        **Achtung:** Die `.env`-Datei wird nicht von Git erfasst. Für Produktionsumgebungen solltest du sicherere Methoden wie Docker Secrets verwenden.
 
 3.  **Erstelle und starte den Container:**
 
@@ -76,7 +80,7 @@ Vielen Dank an https://github.com/timschneeb/KomootGPX für die Komoot-Python-Li
 
 ## Konfiguration
 
-Die folgenden Umgebungsvariablen können konfiguriert werden:
+Die Konfiguration erfolgt über die Datei `.env` (Vorlage: `.env.example`). Die folgenden Umgebungsvariablen können konfiguriert werden:
 
 *   `KOMOOT_EMAIL`: Deine Komoot-E-Mail-Adresse.
 *   `KOMOOT_PASSWORD`: Dein Komoot-Passwort.
@@ -89,6 +93,8 @@ Die folgenden Umgebungsvariablen können konfiguriert werden:
 ## Dateistruktur
 ```
 komoot-gpx-docker/
+├── .env.example # Vorlage für die lokale Konfiguration
+├── .gitignore # Schließt die .env-Datei von Git aus
 ├── docker-compose.yml # Docker Compose Konfiguration
 ├── Dockerfile # Docker Image Definition
 ├── README.md # Diese Datei

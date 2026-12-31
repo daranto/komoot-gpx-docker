@@ -7,14 +7,8 @@ services:
       - "4444:8000"
     volumes:
       - komootgpx-data:/app/gpx
-    environment:
-      - OUTPUT_DIR=/app/gpx
-      - KOMOOT_EMAIL="EMAIL EINTRAGEN"  # Umgebungsvariable für E-Mail
-      - KOMOOT_PASSWORD="PASSWORT EINTRAGEN" # Umgebungsvariable für Passwort
-      - KOMOOT_SKIP_EXISTING=false  # true: bestehende GPX-Dateien nicht erneut herunterladen
-      - KOMOOT_ADD_DATE=false  # true: Tourdatum dem Dateinamen voranstellen
-      - KOMOOT_TOUR_TYPE=all  # planned, recorded oder all
-      - KOMOOT_SEPARATE_TOUR_TYPES=false  # true: Touren in Unterordner planned/ und recorded/ ablegen
+    env_file:
+      - .env
     restart: unless-stopped
 
 volumes:
