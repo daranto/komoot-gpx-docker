@@ -84,6 +84,7 @@ Die folgenden Umgebungsvariablen können konfiguriert werden:
 *   `KOMOOT_SKIP_EXISTING`: `true` oder `false` (Standard). Bei `true` werden bereits vorhandene GPX-Dateien nicht erneut heruntergeladen und das Ausgabeverzeichnis wird vor dem Download nicht geleert.
 *   `KOMOOT_ADD_DATE`: `true` oder `false` (Standard). Bei `true` wird das Tourdatum dem Dateinamen vorangestellt.
 *   `KOMOOT_TOUR_TYPE`: Filtert nach Tourtyp: `planned`, `recorded` oder `all` (Standard).
+*   `KOMOOT_SEPARATE_TOUR_TYPES`: `true` oder `false` (Standard). Bei `true` werden geplante und aufgezeichnete Touren getrennt in die Unterordner `planned` und `recorded` heruntergeladen. Die Weboberfläche und die JSON-Liste durchsuchen auch Unterordner.
 
 ## Dateistruktur
 ```

@@ -20,6 +20,15 @@ class MyHttpRequestHandler(http.server.SimpleHTTPRequestHandler):
         path = unquote(path)
         return super().translate_path(path)
 
+    def get_gpx_files(self):
+        gpx_files = []
+        for root, _, files in os.walk(DIRECTORY):
+            for f in files:
+                if f.endswith('.gpx'):
+                    filepath = os.path.join(root, f)
+                    gpx_files.append(os.path.relpath(filepath, DIRECTORY))
+        return sorted(gpx_files)
+
     def get_gpx_description(self, filepath):
         try:
             tree = ET.parse(filepath)
@@ -39,7 +48,7 @@ class MyHttpRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header('Content-type', 'text/html; charset=utf-8')
             self.end_headers()
-            gpx_files = [f for f in os.listdir(DIRECTORY) if f.endswith('.gpx')]
+            gpx_files = self.get_gpx_files()
             # Daten für die Tabelle erstellen
             table_data = []
             for f in gpx_files:
@@ -102,7 +111,7 @@ class MyHttpRequestHandler(http.server.SimpleHTTPRequestHandler):
                         </tr>
                     </thead>
                     <tbody>
-                        {''.join(f'<tr><td><a href="{quote(data["url"])}">{html.escape(data["name"])}</a></td><td>{html.escape(data["description"])}</td></tr>' for data in table_data)}
+                        {''.join(f'<tr><td><a href="{data["url"]}">{html.escape(data["name"])}</a></td><td>{html.escape(data["description"])}</td></tr>' for data in table_data)}
                     </tbody>
                 </table>
                 <div class="button-container">
@@ -119,7 +128,7 @@ class MyHttpRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(200)
             self.send_header('Content-type', 'application/json; charset=utf-8')
             self.end_headers()
-            gpx_files = [f for f in os.listdir(DIRECTORY) if f.endswith('.gpx')]
+            gpx_files = self.get_gpx_files()
             json_data = json.dumps([{"name": f, "url": quote(f), "description": self.get_gpx_description(os.path.join(DIRECTORY, f))} for f in gpx_files], indent=4)
             self.wfile.write(json_data.encode('utf-8'))
         else:

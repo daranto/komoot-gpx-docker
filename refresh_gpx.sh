@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 # Standardwerte aus Umgebungsvariablen lesen
 EMAIL="${KOMOOT_EMAIL}"
@@ -7,6 +8,7 @@ OUTPUT_DIR="${OUTPUT_DIR:-/app/gpx}"
 SKIP_EXISTING="${KOMOOT_SKIP_EXISTING:-false}"
 ADD_DATE="${KOMOOT_ADD_DATE:-false}"
 TOUR_TYPE="${KOMOOT_TOUR_TYPE:-}"
+SEPARATE_TOUR_TYPES="${KOMOOT_SEPARATE_TOUR_TYPES:-false}"
 
 is_true() {
   case "${1,,}" in
@@ -17,6 +19,31 @@ is_true() {
       return 1
       ;;
   esac
+}
+
+run_komootgpx() {
+  local tour_type="$1"
+  local target_dir="$2"
+  local args=(-o "${target_dir}" -m "${EMAIL}" -p "${PASSWORD}" -a)
+  local display_args=()
+
+  if is_true "$SKIP_EXISTING"; then
+    args+=(-s)
+    display_args+=(-s)
+  fi
+
+  if is_true "$ADD_DATE"; then
+    args+=(-D)
+    display_args+=(-D)
+  fi
+
+  if [ -n "$tour_type" ]; then
+    args+=(-t "$tour_type")
+    display_args+=(-t "$tour_type")
+  fi
+
+  echo "Führe aus: komootgpx -o ${target_dir} -m <zensiert> -p <zensiert> -a ${display_args[*]}"
+  komootgpx "${args[@]}"
 }
 
 # Überprüfen, ob E-Mail und Passwort vorhanden sind
@@ -57,20 +84,18 @@ else
   rm -rf -- "${OUTPUT_DIR:?}"/*
 fi
 
-# KomootGPX-Befehl zusammenstellen
-EXTRA_OPTS=()
+if is_true "$SEPARATE_TOUR_TYPES"; then
+  if [ -z "$TOUR_TYPE" ] || [ "$TOUR_TYPE" = "all" ]; then
+    TOUR_TYPES=(planned recorded)
+  else
+    TOUR_TYPES=("$TOUR_TYPE")
+  fi
 
-if is_true "$SKIP_EXISTING"; then
-  EXTRA_OPTS+=(-s)
+  for tour_type in "${TOUR_TYPES[@]}"; do
+    target_dir="${OUTPUT_DIR}/${tour_type}"
+    mkdir -p "${target_dir}"
+    run_komootgpx "$tour_type" "${target_dir}"
+  done
+else
+  run_komootgpx "$TOUR_TYPE" "${OUTPUT_DIR}"
 fi
-
-if is_true "$ADD_DATE"; then
-  EXTRA_OPTS+=(-D)
-fi
-
-if [ -n "$TOUR_TYPE" ]; then
-  EXTRA_OPTS+=(-t "$TOUR_TYPE")
-fi
-
-echo "Führe aus: komootgpx -o ${OUTPUT_DIR} -m <zensiert> -p <zensiert> -a ${EXTRA_OPTS[*]}"
-komootgpx -o "${OUTPUT_DIR}" -m "${EMAIL}" -p "${PASSWORD}" -a "${EXTRA_OPTS[@]}"
